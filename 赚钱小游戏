@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金币大师 - 点击冒险游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* 登录页面样式 */
+        .login-box h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #764ba2;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* 游戏页面样式 */
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .game-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .coin-display {
+            font-size: 24px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        #coinBtn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #ffa500);
+            border: none;
+            font-size: 48px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+            margin: 20px auto;
+            display: block;
+        }
+        
+        #coinBtn:active {
+            transform: scale(0.95);
+        }
+        
+        .upgrades {
+            margin-top: 30px;
+        }
+        
+        .upgrade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .upgrade-btn {
+            padding: 8px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .upgrade-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .checkin-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .checkin-btn:hover:not(:disabled) {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .checkin-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录注册页面 -->
+    <div class="container" id="loginPage">
+        <div class="login-box">
+            <h2>金币大师 - 登录</h2>
+            <div class="input-group">
+                <label>用户名</label>
+                <input type="text" id="username" placeholder="输入用户名">
+            </div>
+            <div class="input-group">
+                <label>密码</label>
+                <input type="password" id="password" placeholder="输入密码">
+            </div>
+            <button class="btn" onclick="login()">登录</button>
+            <button class="btn btn-secondary" onclick="register()">注册新账号</button>
+        </div>
+    </div>
+
+    <!-- 游戏页面 -->
+    <div class="container hidden" id="gamePage">
+        <div class="game-header">
+            <h1>🎮 金币大师</h1>
+            <button class="checkin-btn" id="checkinBtn" onclick="dailyCheckin()">
+                <span id="checkinText">📅 每日签到</span>
+            </button>
+        </div>
+        
+        <div class="user-info">
+            <div>
+                <strong>玩家:</strong> <span id="displayUsername"></span>
+            </div>
+            <div>
+                <strong>等级:</strong> <span id="level">1</span>
+            </div>
+        </div>
+        
+        <div class="coin-display" style="text-align: center; font-size: 32px;">
+            💰 <span id="coins">0</span> 金币
+        </div>
+        
+        <button id="coinBtn" onclick="clickCoin()">👆</button>
+        <p style="text-align: center; color: #666;">点击上方金币赚取金币！</p>
+        
+        <div class="upgrades">
+            <h3 style="margin-bottom: 15px;">🛒 升级商店</h3>
+            <div class="upgrade-item">
+                <div>
+                    <strong>⚡ 点击升级</strong><br>
+                    <small>每级 +1 金币/点击</small>
+                </div>
+                <div>
+                    <span id="clickLevel">等级: 1</span> | 
+                    <span id="clickCost">花费: 10 金币</span>
+                    <button class="upgrade-btn" onclick="upgradeClick()">升级</button>
+                </div>
+            </div>
+            <div class="upgrade-item">
+                <div>
+                    <strong>🤖 自动点击</strong><br>
+                    <small>每级 +1 金币/秒</small>
+                </div>
+                <div>
+                    <span id="autoLevel">等级: 0</span> | 
+                    <span id="autoCost">花费: 50 金币</span>
+                    <button class="upgrade-btn" onclick="upgradeAuto()">升级</button>
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn logout-btn" onclick="logout()">退出登录</button>
+    </div>
+
+    <script>
+        // 数据存储
+        const STORAGE_KEY = 'goldMasterGame';
+        
+        // 当前用户
+        let currentUser = null;
+        let gameData = null;
+        let autoClicker = null;
+        
+        // 初始化
+        window.onload = function() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                // 检查是否有保持登录的用户
+                const lastUser = localStorage.getItem('lastUser');
+                if (lastUser && data.users[lastUser]) {
+                    loginUser(lastUser);
+                }
+            }
+        };
+        
+        // 登录
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码！');
+                return;
+            }
+            
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            const data = savedData ? JSON.parse(savedData) : { users: {} };
+            
+            if (data.users[username] && data.users[username].password === password) {
+                loginUser(username);
+            } else {
+                alert('用户名或密码错误！');
+            }
+        }
+        
+        // 注册
+        function register() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码！');
+                return;
+            }
+            
+            let savedData = localStorage.getItem(STORAGE_KEY);
+            let data = savedData ? JSON.parse(savedData) : { users: {} };
+            
+            if (data.users[username]) {
+                alert('用户名已存在！');
+                return;
+            }
+            
+            // 创建新用户
+            data.users[username] = {
+                password: password,
+                gameData: {
+                    coins: 0,
+                    level: 1,
+                    clickLevel: 1,
+                    autoLevel: 0,
+                    lastCheckin: null,
+                    totalClicks: 0
+                }
+            };
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            alert('注册成功！请登录。');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // 登录用户
+        function loginUser(username) {
+            currentUser = username;
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            gameData = data.users[username].gameData;
+            
+            localStorage.setItem('lastUser', username);
+            
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('gamePage').classList.remove('hidden');
+            document.getElementById('displayUsername').textContent = username;
+            
+            updateDisplay();
+            checkCheckinStatus();
+            startAutoClicker();
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('coins').textContent = Math.floor(gameData.coins);
+            document.getElementById('level').textContent = gameData.level;
+            document.getElementById('clickLevel').textContent = `等级: ${gameData.clickLevel}`;
+            document.getElementById('clickCost').textContent = `花费: ${gameData.clickLevel * 10} 金币`;
+            document.getElementById('autoLevel').textContent = `等级: ${gameData.autoLevel}`;
+            document.getElementById('autoCost').textContent = `花费: ${(gameData.autoLevel + 1) * 50} 金币`;
+        }
+        
+        // 点击金币
+        function clickCoin() {
+            const earn = gameData.clickLevel;
+            gameData.coins += earn;
+            gameData.totalClicks++;
+            
+            // 升级检查
+            const newLevel = Math.floor(gameData.totalClicks / 10) + 1;
+            if (newLevel > gameData.level) {
+                gameData.level = newLevel;
+                alert(`🎉 恭喜升级到等级 ${newLevel}！`);
+            }
+            
+            updateDisplay();
+            saveGame();
+            
+            // 动画效果
+            const btn = document.getElementById('coinBtn');
+            btn.style.transform = 'scale(0.9)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 100);
+        }
+        
+        // 升级点击
+        function upgradeClick() {
+            const cost = gameData.clickLevel * 10;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.clickLevel++;
+                updateDisplay();
+                saveGame();
+            } else {
+                alert('金币不足！');
+            }
+        }
+        
+        // 升级自动点击
+        function upgradeAuto() {
+            const cost = (gameData.autoLevel + 1) * 50;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.autoLevel++;
+                updateDisplay();
+                saveGame();
+                
+                // 重启自动点击
+                if (autoClicker) clearInterval(autoClicker);
+                startAutoClicker();
+            } else {
+                alert('金币不足！');
+            }
+        }
+        
+        // 自动点击器
+        function startAutoClicker() {
+            if (gameData.autoLevel > 0) {
+                autoClicker = setInterval(() => {
+                    gameData.coins += gameData.autoLevel;
+                    updateDisplay();
+                    saveGame();
+                }, 1000);
+            }
+        }
+        
+        // 每日签到
+        function dailyCheckin() {
+            const today = new Date().toDateString();
+            
+            if (gameData.lastCheckin === today) {
+                alert('今天已经签到过了！');
+                return;
+            }
+            
+            const reward = 50 + (gameData.level * 10);
+            gameData.coins += reward;
+            gameData.lastCheckin = today;
+            
+            alert(`✅ 签到成功！获得 ${reward} 金币！`);
+            
+            updateDisplay();
+            checkCheckinStatus();
+            saveGame();
+        }
+        
+        // 检查签到状态
+        function checkCheckinStatus() {
+            const today = new Date().toDateString();
+            const btn = document.getElementById('checkinBtn');
+            
+            if (gameData.lastCheckin === today) {
+                btn.disabled = true;
+                document.getElementById('checkinText').textContent = '✅ 今日已签到';
+            } else {
+                btn.disabled = false;
+                document.getElementById('checkinText').textContent = '📅 每日签到';
+            }
+        }
+        
+        // 保存游戏
+        function saveGame() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            data.users[currentUser].gameData = gameData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+        
+        // 退出登录
+        function logout() {
+            if (autoClicker) clearInterval(autoClicker);
+            currentUser = null;
+            gameData = null;
+            
+            localStorage.removeItem('lastUser');
+            
+            document.getElementById('gamePage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+    </script>
+</body>
+</html>
